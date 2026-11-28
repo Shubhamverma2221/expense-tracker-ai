@@ -4,7 +4,9 @@ A personal expense tracker built with Python, Django, Django REST Framework and 
 
 ## Run locally
 
-Install Python 3 and, from the project directory, create a virtual environment and install the dependencies:
+Install Python 3.10 or newer. On Windows, you can double-click `run.bat`; it uses the `py` launcher or `python` on PATH, installs the dependencies, and starts the app. Keep the terminal open while using the app.
+
+Alternatively, from the project directory, create a virtual environment and install the dependencies:
 
 ```powershell
 python -m venv .venv
@@ -18,7 +20,7 @@ Open `http://127.0.0.1:8000/`, sign up and add an expense. On macOS or Linux, ac
 
 The default local database is `db.sqlite3`. Django creates it during migration; do not commit personal expense data. The default settings are for local development. For deployment, set a unique `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, and appropriate `DJANGO_ALLOWED_HOSTS`, and configure persistent storage and production security settings. The `.env.example` file is a reference; the application reads environment variables and does not automatically load this file.
 
-The repository's existing `expenses.db` is retained separately. It is not automatically imported into the Django database; back it up and plan a data migration before relying on any old records. The sample Render configuration does not provide persistent storage, so its SQLite data can be lost on restart or redeploy. Configure durable storage and static-file serving before using a deployment for real data.
+The sample Render configuration does not provide persistent storage, so its SQLite data can be lost on restart or redeploy. Configure durable storage and static-file serving before using a deployment for real data.
 
 ## Features
 

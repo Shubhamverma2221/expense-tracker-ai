@@ -7,5 +7,3 @@ services:
         generateValue: true
       - key: DJANGO_DEBUG
         value: "0"
-      - key: DJANGO_ALLOWED_HOSTS
-        sync: false
