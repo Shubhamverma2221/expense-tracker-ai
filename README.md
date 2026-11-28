@@ -1,81 +1,59 @@
-# Expense Tracker AI (Django + DRF)
+# Expense Tracker AI
 
-## Overview
-This repository now hosts a **Python/Django** implementation of the Expense Tracker AI application, replacing the original Java Spring Boot code. The project provides:
+A personal expense tracker built with Python, Django, Django REST Framework and SQLite. Users can record expenses, create savings goals and recurring-expense records, import a CSV, and see spending summaries. **AI is part of the project name only:** the current application does not use a machine-learning model or AI service.
 
-- **RESTful API** powered by Django REST Framework (DRF) for managing expenses, financial goals, and recurring transactions.
-- **HTML/CSS frontend** using vanilla CSS and Google Fonts for a clean, modern UI.
-- **User authentication** via Django’s built‑in auth system.
-- **Administrative interface** (`/admin/`) for managing data.
+## Run locally
 
-## Quick Start
-```bash
-# Clone the repo (if you haven't already)
-git clone https://github.com/Shubhamverma2221/expense-tracker-ai.git
-cd expense-tracker-ai
+Install Python 3 and, from the project directory, create a virtual environment and install the dependencies:
 
-# Create a virtual environment (recommended)
+```powershell
 python -m venv .venv
-# Activate (PowerShell)
 .\.venv\Scripts\Activate.ps1
-# or Bash
-source .venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Apply migrations and create a superuser
+python -m pip install -r requirements.txt
 python manage.py migrate
-python manage.py createsuperuser
-
-# Run the development server
 python manage.py runserver
 ```
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
 
-## API Endpoints
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/expenses/` | `GET, POST` | List all expenses / create a new expense |
-| `/api/expenses/<id>/` | `GET, PUT, PATCH, DELETE` | Retrieve, update or delete a specific expense |
-| `/api/goals/` | `GET, POST` | Manage financial goals |
-| `/api/recurring/` | `GET, POST` | Manage recurring transactions |
+Open `http://127.0.0.1:8000/`, sign up and add an expense. On macOS or Linux, activate the environment with `source .venv/bin/activate` instead. Run the test suite with `python manage.py test`.
 
-All endpoints require authentication (use the superuser credentials you created). You can obtain a session cookie via the Django admin login or add token authentication later.
+The default local database is `db.sqlite3`. Django creates it during migration; do not commit personal expense data. The default settings are for local development. For deployment, set a unique `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, and appropriate `DJANGO_ALLOWED_HOSTS`, and configure persistent storage and production security settings. The `.env.example` file is a reference; the application reads environment variables and does not automatically load this file.
 
-## Project Structure
-```
-expense-tracker-ai-main/
-│   manage.py
-│   requirements.txt
-│   .gitignore
-│
-├───expense_tracker_proj/      # Django project settings
-│       __init__.py
-│       settings.py
-│       urls.py
-│       wsgi.py
-│
-└───expenses/                  # Core app
-        __init__.py
-        admin.py
-        apps.py
-        models.py
-        serializers.py
-        views.py
-        urls.py
-        migrations/
+The repository's existing `expenses.db` is retained separately. It is not automatically imported into the Django database; back it up and plan a data migration before relying on any old records. The sample Render configuration does not provide persistent storage, so its SQLite data can be lost on restart or redeploy. Configure durable storage and static-file serving before using a deployment for real data.
 
-static/                         # Static files (CSS, images)
-templates/                     # HTML templates (base.html, etc.)
+## Features
+
+- Sign up, sign in, and access data scoped to the authenticated account.
+- Add, edit, and delete expenses; add savings goals and recurring-expense records.
+- Dashboard shows expense totals, the current month's total, and category summaries.
+- Import a UTF-8 CSV through the interface or API. All rows are validated before saving in a database transaction. Files are limited to 1 MB and 5,000 data rows; validation errors identify the row when possible. Imports are not deduplicated.
+- Authenticated REST endpoints support expenses, goals, recurring records, CSV import, and category/month summaries, including optional date filters.
+
+## CSV example
+
+Save this as a UTF-8 file and upload it from **Import expenses** after signing in. The four headers must appear exactly once; dates use `YYYY-MM-DD` and amounts must be positive.
+
+```csv
+date,description,amount,category
+2026-01-05,Lunch,120.50,Food
+2026-01-06,Bus,40.00,Travel
 ```
 
-## Contributing
-Feel free to open issues or submit pull requests. When contributing:
-1. Fork the repository.
-2. Create a feature branch.
-3. Ensure code follows PEP‑8 standards.
-4. Run tests (`python manage.py test`) before submitting.
+This is a small ETL example: extract rows from CSV, validate and convert values using the serializer, then load valid records into SQLite. If any row fails validation, no rows from that file are saved. Reimporting the same file creates duplicates.
 
-## License
-This project is licensed under the MIT License.
+## API
+
+The API requires authentication using a Django session or HTTP Basic authentication. Use HTTPS for credentials in any real deployment. Available endpoints include:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `/api/expenses/` | List and create expenses; detail URLs support retrieve, update and delete. |
+| `/api/goals/` | Manage savings goals. |
+| `/api/recurring/` | Manage recurring-expense records. |
+| `/api/import/` | POST a multipart upload in the `file` field. |
+| `/api/summary/` | Return total, count, category totals and monthly totals. Optional `start` and `end` are ISO dates. |
+
+Django's ORM generates database queries for aggregation and filtering. Expense records use a user/date index; each expense, goal and recurring record is associated with a user. Amounts use decimal fields instead of floating-point arithmetic.
+
+## Scope and limitations
+
+This is a small single-database application, not a distributed data platform. It does not implement PySpark, cloud pipelines, automatic duplicate detection, JSON file ingestion, automated recurring payments, or machine learning. The UI uses Django templates, HTML and CSS; Python is the application language and SQLite is the database. See [VIVA_AND_INTERVIEW_DEFENSE.md](VIVA_AND_INTERVIEW_DEFENSE.md) for an honest explanation of the design and [UPGRADE_ROADMAP.md](UPGRADE_ROADMAP.md) for possible future work.

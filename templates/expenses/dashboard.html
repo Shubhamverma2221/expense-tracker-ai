@@ -1,0 +1,34 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Dashboard · Expense Tracker{% endblock %}
+{% block content %}
+<div class="hero"><div><p class="eyebrow">Your money, in focus</p><h1>Expense overview</h1><p class="muted">Track spending and see where your money goes.</p></div><a class="button" href="{% url 'expense_create' %}">+ Add expense</a></div>
+<section class="cards" aria-label="Spending overview">
+  <div class="card"><div class="card-label">Total spending</div><div class="number">{{ total|floatformat:2 }}</div></div>
+  <div class="card"><div class="card-label">This month</div><div class="number">{{ month_total|floatformat:2 }}</div></div>
+  <div class="card"><div class="card-label">Expenses recorded</div><div class="number">{{ expense_count }}</div></div>
+</section>
+<div class="layout"><div>
+  <section class="panel"><div class="panel-head"><div><h2>Expenses</h2><p class="muted">Most recent first · 20 per page</p></div><a href="{% url 'import_csv' %}">Import CSV</a></div>
+    {% if expenses %}<div class="table-wrap"><table><thead><tr><th>Description</th><th>Category</th><th>Date</th><th>Amount &amp; actions</th></tr></thead><tbody>
+    {% for expense in expenses %}<tr><td>{{ expense.description }}</td><td><span class="tag">{{ expense.category|default:'Uncategorized' }}</span></td><td>{{ expense.date|date:'M j, Y' }}</td><td>{{ expense.amount|floatformat:2 }}<br><a href="{% url 'expense_edit' expense.id %}">Edit</a> · <form class="inline" action="{% url 'expense_delete' expense.id %}" method="post">{% csrf_token %}<button class="link-button" type="submit">Delete</button></form></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if expenses.paginator.num_pages > 1 %}<nav class="row" aria-label="Expense pages" style="margin-top: 18px">
+      {% if expenses.has_previous %}<a href="?page={{ expenses.previous_page_number }}">← Newer</a>{% else %}<span></span>{% endif %}
+      <span class="muted">Page {{ expenses.number }} of {{ expenses.paginator.num_pages }}</span>
+      {% if expenses.has_next %}<a href="?page={{ expenses.next_page_number }}">Older →</a>{% else %}<span></span>{% endif %}
+    </nav>{% endif %}
+    {% else %}<p class="empty">No expenses yet. Add your first entry to see it here.</p>{% endif %}
+  </section>
+  <section class="panel"><div class="panel-head"><div><h2>Savings goals</h2><p class="muted">Keep track of what you are working toward.</p></div><a href="{% url 'goal_create' %}">+ Add goal</a></div>
+    {% for goal in goals %}<div class="item"><div class="row"><strong>{{ goal.name }}</strong><span>{{ goal.current_amount|floatformat:2 }} / {{ goal.target_amount|floatformat:2 }}</span></div><small class="muted">Target date: {{ goal.deadline|date:'M j, Y' }}</small></div>{% empty %}<p class="empty">No goals yet.</p>{% endfor %}
+  </section>
+</div><aside>
+  <section class="panel"><div class="panel-head"><div><h2>By category</h2><p class="muted">Top five by total spend</p></div></div>
+    {% for category in categories %}<div class="item row"><span>{{ category.category|default:'Uncategorized' }} <small class="muted">({{ category.count }})</small></span><strong>{{ category.total|floatformat:2 }}</strong></div>{% empty %}<p class="empty">Categories appear as you add expenses.</p>{% endfor %}
+  </section>
+  <section class="panel"><div class="panel-head"><div><h2>Recurring</h2><p class="muted">Upcoming planned expenses</p></div><a href="{% url 'recurring_create' %}">+ Add</a></div>
+    {% for item in recurring %}<div class="item"><div class="row"><strong>{{ item.description }}</strong><span>{{ item.amount|floatformat:2 }}</span></div><small class="muted">{{ item.interval }} · next due {{ item.next_due|date:'M j, Y' }}</small></div>{% empty %}<p class="empty">No recurring expenses yet.</p>{% endfor %}
+    <small class="muted">Recurring entries are reminders; they are not automatically added to spending.</small>
+  </section>
+</aside></div>
+{% endblock %}

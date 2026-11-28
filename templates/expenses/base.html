@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Expense Tracker{% endblock %}</title>
+  <style>
+    :root { color-scheme: light; --ink:#182b2d; --muted:#627577; --green:#145b50; --border:#dae6e2; --paper:#fff; --bg:#f3f7f5; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
+    a { color:var(--green); text-decoration:none; } a:hover { text-decoration:underline; }
+    .topbar { background:#fff; border-bottom:1px solid var(--border); }
+    .bar { max-width:1150px; margin:auto; padding:18px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .brand { color:var(--ink); font-size:18px; font-weight:800; letter-spacing:-.04em; }
+    .brand span { color:#227d69; } .nav { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+    .nav form, .inline { display:inline; margin:0; } .link-button { border:0; background:none; padding:0; color:var(--green); font:inherit; cursor:pointer; }
+    main { max-width:1150px; margin:auto; padding:42px 24px 64px; }
+    h1,h2,h3,p { margin-top:0; } h1 { font-size:clamp(30px,4vw,42px); line-height:1.1; letter-spacing:-.05em; margin-bottom:10px; }
+    h2 { font-size:19px; letter-spacing:-.02em; margin-bottom:4px; } h3 { font-size:15px; }
+    .muted { color:var(--muted); } .eyebrow { color:#31836f; text-transform:uppercase; letter-spacing:.12em; font-size:11px; font-weight:800; margin-bottom:10px; }
+    .hero { display:flex; justify-content:space-between; align-items:end; gap:24px; margin-bottom:30px; } .hero p { margin-bottom:0; }
+    .button { display:inline-block; background:var(--green); border:1px solid var(--green); border-radius:9px; color:#fff; padding:10px 16px; font:inherit; font-weight:700; cursor:pointer; text-align:center; }
+    .button:hover { background:#104b42; color:#fff; text-decoration:none; } .button.secondary { background:#fff; color:var(--green); }
+    .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
+    .card, .panel { background:var(--paper); border:1px solid var(--border); border-radius:14px; box-shadow:0 4px 20px #20493908; }
+    .card { padding:22px; } .card-label { color:var(--muted); font-size:13px; } .number { font-size:27px; font-weight:750; letter-spacing:-.04em; margin-top:8px; }
+    .layout { display:grid; grid-template-columns:minmax(0,2fr) minmax(250px,1fr); gap:20px; align-items:start; }
+    .panel { padding:24px; margin-bottom:20px; } .panel-head { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:20px; }
+    .panel-head p { font-size:13px; margin:3px 0 0; } .table-wrap { overflow-x:auto; } table { border-collapse:collapse; width:100%; text-align:left; }
+    th { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); } th,td { padding:12px 8px; border-bottom:1px solid #edf2ef; vertical-align:top; }
+    td:last-child,th:last-child { text-align:right; white-space:nowrap; } .tag { display:inline-block; padding:3px 8px; border-radius:20px; background:#edf6f2; color:#286a5b; font-size:12px; }
+    .item { padding:12px 0; border-bottom:1px solid #edf2ef; } .item:last-child { border-bottom:0; } .row { display:flex; justify-content:space-between; gap:12px; }
+    .empty { color:var(--muted); padding:18px 0; } .notice { background:#e5f5ed; border-radius:8px; padding:12px; margin-bottom:16px; }
+    .form-panel { max-width:540px; margin:0 auto; } label { display:block; font-weight:650; margin-bottom:5px; }
+    input,select,textarea { width:100%; padding:10px 12px; border:1px solid #bccfc8; border-radius:8px; background:#fff; font:inherit; }
+    .field { margin:18px 0; } .helptext { display:block; color:var(--muted); font-size:12px; margin-top:5px; } .errorlist { color:#a12c2c; font-size:13px; padding-left:20px; }
+    @media(max-width:700px) { .bar,main { padding-left:16px; padding-right:16px; } .hero { align-items:start; flex-direction:column; } .cards { grid-template-columns:1fr; } .layout { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="bar">
+    <a class="brand" href="{% url 'dashboard' %}"><span>●</span> Expense Tracker</a>
+    <nav class="nav" aria-label="Main navigation">
+      {% if user.is_authenticated %}<span class="muted">{{ user.username }}</span><a href="{% url 'dashboard' %}">Dashboard</a><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="link-button" type="submit">Sign out</button></form>
+      {% else %}<a href="{% url 'login' %}">Sign in</a><a href="{% url 'signup' %}">Create account</a>{% endif %}
+    </nav>
+  </div></header>
+  <main>
+    {% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

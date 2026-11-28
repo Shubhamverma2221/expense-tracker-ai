@@ -1,16 +1,8 @@
-# Multi-stage Dockerfile for Spring Boot Application
-FROM maven:3.9.9-eclipse-temurin-21 AS build
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
-COPY pom.xml .
-COPY src ./src
-RUN mvn clean package -DskipTests
-
-FROM eclipse-temurin:21-jre
-WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
-COPY expenses.db* ./
-EXPOSE 5000
-ENV PORT=5000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD wget -q --spider http://127.0.0.1:5000/ || exit 1
-ENTRYPOINT ["java", "-jar", "app.jar"]
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8000
+CMD ["sh", "-c", "python manage.py migrate && gunicorn expense_tracker_proj.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]
