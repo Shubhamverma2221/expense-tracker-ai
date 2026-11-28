@@ -1,12 +1,10 @@
-from django.urls import path, include
-from rest_framework import routers
-from .views import ExpenseViewSet, FinancialGoalViewSet, RecurringViewSet
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+from .views import ExpenseViewSet, FinancialGoalViewSet, RecurringViewSet, import_csv, summary
 
-router = routers.DefaultRouter()
-router.register(r'expenses', ExpenseViewSet)
-router.register(r'goals', FinancialGoalViewSet)
-router.register(r'recurring', RecurringViewSet)
+router = DefaultRouter()
+router.register('expenses', ExpenseViewSet)
+router.register('goals', FinancialGoalViewSet)
+router.register('recurring', RecurringViewSet)
 
-urlpatterns = [
-    path('', include(router.urls)),
-]
+urlpatterns = [path('summary/', summary), path('import/', import_csv), path('', include(router.urls))]

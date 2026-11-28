@@ -1,21 +1,13 @@
-# Python
 __pycache__/
 *.py[cod]
-*$py.class
-
-# Django
 *.log
-local_settings.py
 db.sqlite3
 /media
 /staticfiles
-
-# Env
+.venv/
 .env
 .env.*
-
-# VSCode
+!.env.example
 .vscode/
-
-# MacOS
 .DS_Store
+target/

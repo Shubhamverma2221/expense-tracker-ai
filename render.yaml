@@ -1,12 +1,11 @@
 services:
   - type: web
     name: expense-tracker-ai
-    env: docker
-    region: oregon
-    plan: free
-    dockerfilePath: ./Dockerfile
+    runtime: docker
     envVars:
-      - key: PORT
-        value: 5000
-      - key: GEMINI_API_KEY
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_ALLOWED_HOSTS
         sync: false

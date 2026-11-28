@@ -1,14 +1,13 @@
-version: '3.8'
-
 services:
   web:
     build: .
-    container_name: expense_ai_app
     ports:
-      - "5000:5000"
+      - "8000:8000"
     environment:
-      - PORT=5000
-      - SPRING_PROFILES_ACTIVE=production
+      DJANGO_DB_PATH: /data/db.sqlite3
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
     volumes:
-      - ./expenses.db:/app/expenses.db
-    restart: unless-stopped
+      - expense_data:/data
+volumes:
+  expense_data:
