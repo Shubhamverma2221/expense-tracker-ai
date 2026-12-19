@@ -1,0 +1,30 @@
+<section class="outlook" aria-label="AI spending forecast">
+  <div>
+    <p class="eyebrow">AI forecast · Next 7 days</p>
+    <h2>{{ forecast.start|date:"M j" }} – {{ forecast.end|date:"M j" }}</h2>
+    {% if forecast.bars %}
+      <strong class="estimate">{{ forecast.estimate|floatformat:2 }}</strong>
+      <p>Weekly average &nbsp; {{ forecast.average|floatformat:2 }}</p>
+      <details><summary>How this works</summary>
+        A regression model estimates your spending from the last {{ forecast.count }} weeks.
+        Weeks without entries after your first record count as zero. Missing expenses can lower the estimate.
+      </details>
+    {% else %}
+      <p>Record expenses in at least three of the last eight weeks to see your personalized estimate. Today’s entries count from tomorrow.</p>
+      <a class="button secondary" href="{% url 'import_csv' %}">Import past expenses →</a>
+    {% endif %}
+  </div>
+  {% if forecast.bars %}
+  <div>
+    <div class="weekly" aria-label="Weekly spending by start date">
+      {% for bar in forecast.bars %}
+      <div title="{{ bar.date|date:'M j' }} · {{ bar.amount|floatformat:2 }}">
+        <span style="height:{{ bar.height }}%"></span>
+        <small>{{ bar.date|date:"j" }}</small>
+      </div>
+      {% endfor %}
+    </div>
+    <small>Week starting · Mint shows recorded spending · Gold shows prediction</small>
+  </div>
+  {% endif %}
+</section>

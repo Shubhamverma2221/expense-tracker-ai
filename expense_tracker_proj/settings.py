@@ -36,6 +36,15 @@ TEMPLATES = [{
 WSGI_APPLICATION = 'expense_tracker_proj.wsgi.application'
 DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3',
                          'NAME': os.environ.get('DJANGO_DB_PATH', str(BASE_DIR / 'db.sqlite3'))}}
+if os.environ.get('DATABASE_URL'):
+    import dj_database_url
+    DATABASES['default'] = dj_database_url.config(conn_max_age=60, conn_health_checks=True)
+    if DATABASES['default']['ENGINE'] != 'django.db.backends.postgresql':
+        raise ValueError('DATABASE_URL must point to PostgreSQL')
+    DATABASES['default'].setdefault('OPTIONS', {}).setdefault('sslmode', 'require')
+elif os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
+    raise ValueError('Set DATABASE_URL before deploying on Render')
+
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -59,4 +68,3 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'login'
-

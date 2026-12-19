@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import ExpenseForm, GoalForm, RecurringForm, SignUpForm
 from .models import Expense, FinancialGoal, Recurring
+from .forecast import forecast
 from .services import ImportValidationError, import_expenses
 
 
@@ -28,6 +29,7 @@ def dashboard(request):
     today = timezone.localdate()
     categories = expenses.values('category').annotate(total=Sum('amount'), count=Count('id')).order_by('-total')
     return render(request, 'expenses/dashboard.html', {
+        'forecast': forecast(expenses, today),
         'expenses': Paginator(expenses.order_by('-date', '-id'), 20).get_page(request.GET.get('page')),
         'total': expenses.aggregate(total=Sum('amount'))['total'] or 0,
         'month_total': expenses.filter(date__year=today.year, date__month=today.month).aggregate(total=Sum('amount'))['total'] or 0,

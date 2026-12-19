@@ -35,6 +35,16 @@
     input,select,textarea { width:100%; padding:10px 12px; border:1px solid #bccfc8; border-radius:8px; background:#fff; font:inherit; }
     .field { margin:18px 0; } .helptext { display:block; color:var(--muted); font-size:12px; margin-top:5px; } .errorlist { color:#a12c2c; font-size:13px; padding-left:20px; }
     @media(max-width:700px) { .bar,main { padding-left:16px; padding-right:16px; } .hero { align-items:start; flex-direction:column; } .cards { grid-template-columns:1fr; } .layout { grid-template-columns:1fr; } }
+    .outlook {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));align-items:center;gap:28px;background:linear-gradient(115deg,#103c38,#145b50);color:white;border-radius:20px;padding:clamp(18px,4vw,36px);margin-bottom:24px}
+    .outlook .eyebrow,.outlook summary {color:#b0f6dc}
+    .outlook summary {cursor:pointer}
+    .estimate {font-size:clamp(28px,4vw,44px);letter-spacing:-.04em;overflow-wrap:anywhere}
+    .weekly {display:flex;gap:3%;height:108px;margin:12px 0 34px;background:repeating-linear-gradient(to top,#ffffff24 0 1px,transparent 1px 33.33%)}
+    .weekly div {position:relative;flex:1;display:flex;align-items:end;justify-content:center}
+    .weekly span {width:100%;max-width:44px;border-radius:6px 6px 0 0;background:#85e6c0}
+    .weekly div:last-child span {background:#ffcf73}
+    .weekly small {position:absolute;top:104%}
+    .card {box-shadow:0 5px 16px #103c3808}
   </style>
 </head>
 <body>

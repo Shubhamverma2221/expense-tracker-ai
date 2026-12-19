@@ -7,6 +7,7 @@
   <div class="card"><div class="card-label">This month</div><div class="number">{{ month_total|floatformat:2 }}</div></div>
   <div class="card"><div class="card-label">Expenses recorded</div><div class="number">{{ expense_count }}</div></div>
 </section>
+{% include "expenses/forecast.html" %}
 <div class="layout"><div>
   <section class="panel"><div class="panel-head"><div><h2>Expenses</h2><p class="muted">Most recent first · 20 per page</p></div><a href="{% url 'import_csv' %}">Import CSV</a></div>
     {% if expenses %}<div class="table-wrap"><table><thead><tr><th>Description</th><th>Category</th><th>Date</th><th>Amount &amp; actions</th></tr></thead><tbody>
